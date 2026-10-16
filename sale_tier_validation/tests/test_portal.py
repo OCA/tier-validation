@@ -46,7 +46,7 @@ class TestSaleTierValidationPortal(HttpCaseWithUserPortal):
             {
                 "partner_id": cls.partner_portal.id,
                 "require_signature": True,
-                "require_payment": False,
+                "prepayment_percent": 0.0,
                 "order_line": [Command.create({"product_id": product.id})],
             }
         )
