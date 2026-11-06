@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 14.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-06 13:47+0000\n"
-"Last-Translator: Rémy Lescallier <lescallier1@gmail.com>\n"
+"PO-Revision-Date: 2026-11-09 17:46+0000\n"
+"Last-Translator: Rémy Lescallier <5632327+Coosos@users.noreply.github.com>\n"
 "Language-Team: none\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -26,7 +26,7 @@ msgstr "%(icon)s En attente de validation par %(todo_by)s"
 #. odoo-python
 #: code:addons/base_tier_validation/models/tier_validation.py:0
 msgid "%(icon)s This %(model_name)s needs to be validated"
-msgstr ""
+msgstr "%(icon)s Cet enregistrement (%(model_name)s) doit être validé"
 
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_validation_label
@@ -36,6 +36,10 @@ msgid ""
 "                <b>validated</b>\n"
 "                !"
 msgstr ""
+"<i class=\"fa fa-lg fa-check\"/>\n"
+"                L'opération a été\n"
+"                <b>validée</b>\n"
+"                !"
 
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_validation_label
@@ -45,11 +49,15 @@ msgid ""
 "                <b>rejected</b>\n"
 "                ."
 msgstr ""
+"<i class=\"fa fa-lg fa-times\"/>\n"
+"                L'opération a été\n"
+"                <b>rejetée</b>\n"
+"                ."
 
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_definition_view_form
 msgid "<span class=\"ms-1\">days</span>"
-msgstr ""
+msgstr "<span class=\"ms-1\">jour(s)</span>"
 
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_definition_view_form
@@ -108,6 +116,9 @@ msgid ""
 "reviewer)\n"
 "                before they can move forward in their workflow."
 msgstr ""
+"Une définition de niveau indique à Odoo quels enregistrements d'un modèle \n"
+"donné doivent être revus par quel utilisateur (ou groupe, ou approbateur \n"
+"défini par un champ) avant de pouvoir avancer dans leur flux de travail."
 
 #. module: base_tier_validation
 #. odoo-python
@@ -131,7 +142,7 @@ msgstr "Tout"
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_validation_exception_form
 msgid "All users"
-msgstr ""
+msgstr "Tous les utilisateurs"
 
 #. module: base_tier_validation
 #: model:ir.model.fields,field_description:base_tier_validation.field_tier_definition__allow_write_for_reviewer
@@ -141,7 +152,7 @@ msgstr "Autoriser l'écriture pour les approbateurs"
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_validation_exception_form
 msgid "Allow editing"
-msgstr ""
+msgstr "Autoriser la modification"
 
 #. module: base_tier_validation
 #: model:ir.model.fields,help:base_tier_validation.field_tier_validation_exception__group_ids
@@ -156,7 +167,7 @@ msgstr "Tout utilisateur d'un groupe spécifique"
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_validation_exception_form
 msgid "Applies to"
-msgstr ""
+msgstr "S'applique à"
 
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_definition_view_form
@@ -206,8 +217,8 @@ msgid ""
 "At least one of these fields must be checked! Write under Validation, Write "
 "after Validation"
 msgstr ""
-"Au moins un de ces champs doit être vérifié ! Modification sous Validation, "
-"Modification après validation"
+"Au moins un de ces champs doit être coché ! Écrire sous validation, Écrire "
+"après validation"
 
 #. module: base_tier_validation
 #: model:ir.model.fields,help:base_tier_validation.field_tier_definition__approve_sequence_bypass
@@ -294,11 +305,13 @@ msgstr "Créé le"
 #: model:ir.model.fields,help:base_tier_validation.field_tier_definition__comment_approve_default
 msgid "Default comment prefilled when approval comments are enabled."
 msgstr ""
+"Commentaire prérempli par défaut lorsque les commentaires d'approbation sont "
+"activés."
 
 #. module: base_tier_validation
 #: model_terms:ir.actions.act_window,help:base_tier_validation.tier_definition_action
 msgid "Define a new validation tier"
-msgstr ""
+msgstr "Définir un nouveau niveau de validation"
 
 #. module: base_tier_validation
 #: model:ir.model.fields,field_description:base_tier_validation.field_tier_definition__definition_type
@@ -452,7 +465,7 @@ msgstr ""
 #. module: base_tier_validation
 #: model_terms:ir.actions.act_window,help:base_tier_validation.tier_validation_exception_action
 msgid "It's fully validated"
-msgstr "C'est validé complétement"
+msgstr "C'est entièrement validé"
 
 #. module: base_tier_validation
 #: model_terms:ir.actions.act_window,help:base_tier_validation.tier_validation_exception_action
@@ -530,7 +543,7 @@ msgstr "Aucune revue n'est nécessaire."
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_definition_view_form
 msgid "Notifications"
-msgstr ""
+msgstr "Notifications"
 
 #. module: base_tier_validation
 #: model:ir.model.fields,field_description:base_tier_validation.field_tier_definition__notify_on_accepted
@@ -560,7 +573,7 @@ msgstr "Notifier les approbateurs en atteignant l’état « en attente »"
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_definition_view_form
 msgid "Notify reviewers when"
-msgstr ""
+msgstr "Notifier les approbateurs lorsque"
 
 #. module: base_tier_validation
 #: model_terms:ir.actions.act_window,help:base_tier_validation.tier_validation_exception_action
@@ -627,12 +640,12 @@ msgstr "Modèle de l'enregistrement rattaché"
 #. module: base_tier_validation
 #: model:ir.model.fields,field_description:base_tier_validation.field_tier_definition__notify_reminder_delay
 msgid "Remind Every (Days)"
-msgstr ""
+msgstr "Rappeler tous les (jours)"
 
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_definition_view_form
 msgid "Remind every"
-msgstr ""
+msgstr "Rappeler tous les"
 
 #. module: base_tier_validation
 #: model:ir.model.fields,help:base_tier_validation.field_tier_definition__notify_reminder_delay
@@ -640,6 +653,8 @@ msgid ""
 "Remind the reviewers every this many days until the review is done. Leave at "
 "0 to send no reminder."
 msgstr ""
+"Envoyer un rappel aux approbateurs tous les X jours jusqu'à ce que la revue "
+"soit effectuée. Laisser à 0 pour n'envoyer aucun rappel."
 
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_validation_buttons
@@ -708,12 +723,12 @@ msgstr "Groupe des approbateurs"
 #. odoo-python
 #: code:addons/base_tier_validation/models/tier_definition.py:0
 msgid "Reviewer may lack access"
-msgstr ""
+msgstr "L'approbateur pourrait ne pas avoir accès"
 
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_definition_view_form
 msgid "Reviewer permissions"
-msgstr ""
+msgstr "Droits des approbateurs"
 
 #. module: base_tier_validation
 #: model:ir.model.fields,field_description:base_tier_validation.field_tier_review__reviewer_ids
@@ -765,6 +780,15 @@ msgid ""
 "belong to a group with read access on the target model, or pick different "
 "reviewers."
 msgstr ""
+"Le ou les approbateurs suivants pourraient ne pas pouvoir lire les "
+"enregistrements « %(model)s » et donc ne pas pouvoir traiter les revues "
+"créées par ce niveau : %(reviewers)s.\n"
+"\n"
+"Cette vérification est indicative et ne porte que sur les droits d'accès au "
+"niveau du modèle : des règles d'enregistrement peuvent encore accorder ou "
+"retirer l'accès à l'exécution. Assurez-vous que ces utilisateurs "
+"appartiennent à un groupe disposant d'un accès en lecture sur le modèle "
+"cible, ou choisissez d'autres approbateurs."
 
 #. module: base_tier_validation
 #. odoo-python
@@ -969,7 +993,7 @@ msgstr "En attente"
 #. module: base_tier_validation
 #: model_terms:ir.ui.view,arch_db:base_tier_validation.tier_definition_view_form
 msgid "When reviewing"
-msgstr ""
+msgstr "Lors de la revue"
 
 #. module: base_tier_validation
 #: model:ir.model.fields,help:base_tier_validation.field_tier_definition__exclude_requester
@@ -981,6 +1005,12 @@ msgid ""
 "request. Only meaningful for review_type='group'; the form hides this field "
 "for the other review types."
 msgstr ""
+"Si défini, l'utilisateur ayant demandé la validation est retiré des "
+"approbateurs de ce niveau. Tout autre membre du groupe configuré peut "
+"valider, sauf le demandeur lui-même. Sans cette option, un demandeur "
+"appartenant au même groupe que les approbateurs configurés peut valider sa "
+"propre demande. Ne s'applique qu'à review_type='group' ; le formulaire "
+"masque ce champ pour les autres types de revue."
 
 #. module: base_tier_validation
 #: model:ir.model.fields.selection,name:base_tier_validation.selection__account_move__validation_status__no
@@ -1055,7 +1085,7 @@ msgstr "par exemple : Niveau de validation pour …"
 #. odoo-python
 #: code:addons/base_tier_validation/models/tier_validation.py:0
 msgid "the assigned reviewer"
-msgstr ""
+msgstr "l'approbateur assigné"
 
 #~ msgid ""
 #~ "<i class=\"fa fa-lg fa-thumbs-down\"/>\n"
