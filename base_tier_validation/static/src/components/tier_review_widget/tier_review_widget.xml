@@ -22,8 +22,8 @@
                                 >#</th>
                                 <th
                                     t-if="!singleRequester"
-                                    name="th_requested_by"
                                     class="text-start"
+                                    name="th_requested_by"
                                 >Requested by</th>
                                 <th name="th_name" class="text-start">Description</th>
                                 <th
@@ -38,8 +38,8 @@
                                 >Validation Date</th>
                                 <th
                                     t-if="hasComments"
-                                    name="th_comment"
                                     class="text-start"
+                                    name="th_comment"
                                 >Comment</th>
                             </tr>
                         </thead>
@@ -78,8 +78,8 @@
                                     </td>
                                     <td
                                         t-if="!singleRequester"
-                                        name="td_requested_by"
                                         class="text-start"
+                                        name="td_requested_by"
                                     >
                                         <span
                                             t-out="review.requested_by.display_name"
@@ -116,8 +116,8 @@
                                     </td>
                                     <td
                                         t-if="hasComments"
-                                        name="td_comment"
                                         class="text-start"
+                                        name="td_comment"
                                     >
                                         <t t-if="review.comment">
                                             <span t-out="review.comment" />
