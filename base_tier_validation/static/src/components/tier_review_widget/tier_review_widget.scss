@@ -15,8 +15,8 @@ ul.o_review {
 }
 
 /* Style the native <summary> as a section heading. The browser
-   handles open/close state itself; we only re-skin the disclosure
-   triangle to match Odoo's FontAwesome caret look. */
+   handles open/close state itself; we only replace the disclosure
+   triangle with an Odoo icon. */
 .o_tier_review_details > summary {
     cursor: pointer;
     list-style: none;
@@ -29,15 +29,11 @@ ul.o_review {
     display: none;
 }
 
-.o_tier_review_details > summary::before {
-    font-family: FontAwesome;
-    content: "\f0d7";
-    margin-right: 8px;
-    display: inline-block;
+.o_tier_review_details > summary .o_tier_review_caret {
     transition: transform 0.3s;
 }
 
-.o_tier_review_details:not([open]) > summary::before {
+.o_tier_review_details:not([open]) > summary .o_tier_review_caret {
     transform: rotate(-90deg);
 }
 

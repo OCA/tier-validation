@@ -14,7 +14,7 @@
                 string="Restart Validation"
                 invisible="not review_ids or hide_reviews"
                 type="object"
-                icon="fa-rotate-left"
+                icon="undo"
             />
         </div>
     </template>
@@ -31,6 +31,7 @@
                         readonly="1"
                         nolabel="1"
                         widget="html"
+                        class="d-inline-block me-2"
                     />
                     <button
                         name="validate_tier"
@@ -38,7 +39,7 @@
                         invisible="not can_review"
                         type="object"
                         class="btn-icon me-1 btn-success"
-                        icon="fa-check fa-lg"
+                        icon="check"
                     />
                     <button
                         name="reject_tier"
@@ -46,7 +47,7 @@
                         invisible="not can_review"
                         type="object"
                         class="btn-icon btn-danger"
-                        icon="fa-times fa-lg"
+                        icon="close"
                     />
                     <br />
                     <field name="next_review" readonly="1" />
@@ -58,7 +59,7 @@
                 t-attf-invisible="validation_status != 'validated' or hide_reviews or not review_ids"
             >
                 <p class="mb-1">
-                <i class="fa fa-lg fa-check" />
+                <i class="oi oi-lg" data-icon="check" />
                 Operation has been
                 <b>validated</b>
                 !
@@ -70,7 +71,7 @@
                 t-attf-invisible="validation_status != 'rejected' or hide_reviews or not review_ids"
             >
                 <p class="mb-1">
-                <i class="fa fa-lg fa-times" />
+                <i class="oi oi-lg" data-icon="close" />
                 Operation has been
                 <b>rejected</b>
                 .

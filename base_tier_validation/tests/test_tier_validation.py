@@ -137,7 +137,7 @@ class TierTierValidation(CommonTierValidation):
         self.assertTrue(reviews)
         self.test_record.with_user(self.test_user_1).validate_tier()
         self.assertEqual(self.test_record.validation_status, "validated")
-        self.assertIn("fa-check", self.test_record.validated_message)
+        self.assertIn('data-icon="check"', self.test_record.validated_message)
         self.assertIn("validated", self.test_record.validated_message)
         self.assertFalse(self.test_record.rejected_message)
         # Restart + reject -> the rejected banner picks up its icon too.
@@ -145,7 +145,7 @@ class TierTierValidation(CommonTierValidation):
         self.test_record.with_user(self.test_user_2).request_validation()
         self.test_record.with_user(self.test_user_1).reject_tier()
         self.assertEqual(self.test_record.validation_status, "rejected")
-        self.assertIn("fa-times", self.test_record.rejected_message)
+        self.assertIn('data-icon="close"', self.test_record.rejected_message)
         self.assertIn("rejected", self.test_record.rejected_message)
 
     def test_05_under_validation(self):
@@ -242,9 +242,12 @@ class TierTierValidation(CommonTierValidation):
                 ("message", "like", "base.tier.validation/updated"),
             ]
         )
+        # The bus delivers a partner's notifications on the channels of its users.
         self.assertEqual(
-            sorted(json.loads(n.channel)[-1] for n in notifications),
-            sorted((self.test_user_1 | self.test_user_2).partner_id.ids),
+            sorted(json.loads(n.channel)[1:] for n in notifications),
+            sorted(
+                ["res.users", user.id] for user in self.test_user_1 | self.test_user_2
+            ),
         )
 
     def test_systray_counter_late_pending_future_buckets(self):
@@ -361,6 +364,8 @@ class TierTierValidation(CommonTierValidation):
             (tester_doc["late_count"], tester_doc["pending_count"]), (1, 0)
         )
 
+    # get_int() logs a warning for the invalid values tested here.
+    @mute_logger("odoo.addons.base.models.ir_config_parameter")
     def test_systray_counter_invalid_late_after_days(self):
         """An invalid ``late_after_days`` falls back to the default instead
         of breaking the systray, a negative one counts as 0."""
@@ -378,7 +383,7 @@ class TierTierValidation(CommonTierValidation):
         later = fields.Datetime.add(fields.Datetime.now(), days=3)
         expected = {"abc": (0, 1), "7.5": (0, 1), "": (0, 1), "-1": (1, 0)}
         for value, (late_count, pending_count) in expected.items():
-            param.set_param("base_tier_validation.late_after_days", value)
+            param.set_str("base_tier_validation.late_after_days", value)
             with freeze_time(later):
                 docs = self.test_user_1.with_user(self.test_user_1).review_user_count()
             tester_doc = next(d for d in docs if d["model"] == "tier.validation.tester")
@@ -404,10 +409,9 @@ class TierTierValidation(CommonTierValidation):
         record.with_user(self.test_user_1).request_validation()
         # Restrict the model's ACL to admins; test_user_2 keeps the
         # tier review but loses read access on the validated record.
-        self.env["ir.model.access"].search(
+        self.env["ir.access"].search(
             Domain("model_id", "=", self.tester_model.id)
         ).write({"group_id": self.env.ref("base.group_system").id})
-        self.env["ir.model.access"].call_cache_clearing_methods()
         # The endpoint must not raise and must drop the inaccessible
         # model from its output.
         docs = self.test_user_2.with_user(self.test_user_2).review_user_count()
@@ -917,7 +921,7 @@ class TierTierValidation(CommonTierValidation):
         )
 
     def test_16b_review_user_count_no_model_access(self):
-        """Reviewer without ir.model.access read on the validated model must
+        """Reviewer without ir.access read on the validated model must
         not crash the systray endpoint. Regression: the systray called
         Model.with_user(user).search(...) which raises AccessError when the
         user has no read access (e.g. tier definition on account.move for a
@@ -934,7 +938,7 @@ class TierTierValidation(CommonTierValidation):
         test_record.with_user(self.test_user_1).request_validation()
         self.assertTrue(self.test_user_2.review_ids)
         # Revoke read access on the validated model for non-superadmin users.
-        self.env["ir.model.access"].search(
+        self.env["ir.access"].search(
             Domain("model_id", "=", self.tester_model.id)
         ).unlink()
         # Sanity check: a direct search now raises AccessError.
@@ -946,12 +950,10 @@ class TierTierValidation(CommonTierValidation):
 
     def _revoke_tester_model_access(self):
         """Make the tester model unreadable for non-admin users by
-        unlinking its public ACL and clearing the ACL cache so the next
-        check_access actually re-evaluates against the new state."""
-        self.env["ir.model.access"].search(
+        unlinking its ir.access permission (unlink clears the access cache)."""
+        self.env["ir.access"].search(
             Domain("model_id", "=", self.tester_model.id)
         ).unlink()
-        self.env["ir.model.access"].call_cache_clearing_methods()
 
     def test_definition_onchange_warns_when_reviewer_lacks_access(self):
         """Setting an individual reviewer with no read access on the target
@@ -1970,12 +1972,14 @@ class TierTierValidation(CommonTierValidation):
         record.action_confirm()
         self.assertEqual(record.validation_status, "validated")
         # Unable to write test_validation_field after validation
-        with self.assertRaises(ValidationError):
-            # Simulate there are fields, but not test_validation_field
-            with mock.patch.object(TV, "_get_validation_exceptions", return_value=BEF):
-                self.test_record.with_user(self.test_user_2.id).write(
-                    {"test_validation_field": 3}
-                )
+        # Simulate there are fields, but not test_validation_field
+        with (
+            self.assertRaises(ValidationError),
+            mock.patch.object(TV, "_get_validation_exceptions", return_value=BEF),
+        ):
+            self.test_record.with_user(self.test_user_2.id).write(
+                {"test_validation_field": 3}
+            )
         # Able to write test_validation_field after validation
         with mock.patch.multiple(
             TV,
@@ -2412,7 +2416,7 @@ class TierTierValidation(CommonTierValidation):
         )
 
 
-@tagged("at_install")
+@tagged("at_install", "-post_install")
 class TierTierValidationView(CommonTierValidation):
     def test_view_manual(self):
         view = self.env[self.test_record._name].get_view(False, "form")
@@ -2488,11 +2492,9 @@ class TierTierValidationView(CommonTierValidation):
         # the reviewer (test_user_2, only base.group_user) loses it. This
         # is the "assigned reviewer but no ACL" state the chatter warning
         # exists to surface.
-        self.env["ir.model.access"].search(
+        self.env["ir.access"].search(
             Domain("model_id", "=", self.tester_model.id)
         ).write({"group_id": self.env.ref("base.group_system").id})
-        # Ensure the ACL cache picks up the change before the helper checks.
-        self.env["ir.model.access"].call_cache_clearing_methods()
         messages_before = len(test_record.message_ids)
         test_record.with_user(self.test_user_1).request_validation()
         messages_after = test_record.message_ids
@@ -2515,20 +2517,16 @@ class TierTierValidationView(CommonTierValidation):
                 "definition_domain": "[('test_field', '>', 1.0)]",
             }
         )
-        self.env["ir.rule"].create(
-            {
-                "name": "Reviewer only sees small tests",
-                "model_id": self.tester_model.id,
-                "groups": [Command.link(self.env.ref("base.group_user").id)],
-                "domain_force": "[('test_field', '<', 1.0)]",
-            }
-        )
-        self.env["ir.rule"].create(
+        # The domain of an ir.access permission limits the records it grants.
+        self.env["ir.access"].search(
+            Domain("model_id", "=", self.tester_model.id)
+        ).write({"domain": "[('test_field', '<', 1.0)]"})
+        self.env["ir.access"].create(
             {
                 "name": "Admins see all tests",
                 "model_id": self.tester_model.id,
-                "groups": [Command.link(self.env.ref("base.group_system").id)],
-                "domain_force": "[(1, '=', 1)]",
+                "group_id": self.env.ref("base.group_system").id,
+                "operation": "crud",
             }
         )
         self.assertTrue(self.test_model.with_user(self.test_user_2).has_access("read"))
@@ -2600,10 +2598,9 @@ class TierTierValidationView(CommonTierValidation):
         )
         # Restrict the model's ACL so the reviewer (user_2) loses read
         # access and triggers the warning branch.
-        self.env["ir.model.access"].search(
+        self.env["ir.access"].search(
             Domain("model_id", "=", self.tester_model_2.id)
         ).write({"group_id": self.env.ref("base.group_system").id})
-        self.env["ir.model.access"].call_cache_clearing_methods()
         # Create a fresh record whose field actually matches the
         # tier-definition domain (the shared fixture's test_field is 1.0
         # which does not trigger the > 1.0 rule).

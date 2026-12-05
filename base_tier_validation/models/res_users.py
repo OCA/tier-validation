@@ -45,18 +45,13 @@ class Users(models.Model):
         user_reviews = {}
         user = self.env.user
         user.review_ids._update_review_status()
-        param = (
+        # get_int() falls back to the default for a missing or invalid value.
+        late_after_days = max(
+            0,
             self.env["ir.config_parameter"]
             .sudo()
-            .get_param(
-                "base_tier_validation.late_after_days",
-                default=str(DEFAULT_LATE_AFTER_DAYS),
-            )
+            .get_int("base_tier_validation.late_after_days", DEFAULT_LATE_AFTER_DAYS),
         )
-        try:
-            late_after_days = max(0, int(param))
-        except (TypeError, ValueError):
-            late_after_days = DEFAULT_LATE_AFTER_DAYS
         late_cutoff = fields.Datetime.subtract(
             fields.Datetime.now(), days=late_after_days
         )
@@ -111,7 +106,7 @@ class Users(models.Model):
                 )
             except AccessError:
                 # The user is a reviewer on records of a model whose
-                # ir.model.access does not grant them read access (e.g.
+                # ir.access does not grant them read access (e.g.
                 # a tier definition pointing at account.move while the
                 # reviewer has no accounting group). Skip silently so
                 # the systray keeps working; the reviewer cannot act on

@@ -1,8 +1,11 @@
-import {Component} from "@odoo/owl";
+import {Component, useProps} from "@odoo/owl";
 import {registry} from "@web/core/registry";
 import {standardFieldProps} from "@web/views/fields/standard_field_props";
 
 export class ReviewsTable extends Component {
+    static template = "base_tier_validation.Collapse";
+    props = useProps(standardFieldProps);
+
     _getReviewData() {
         const records = this.props.record.data.review_ids.records;
         return records.map((record) => record.data);
@@ -28,9 +31,6 @@ export class ReviewsTable extends Component {
         return first.display_name;
     }
 }
-
-ReviewsTable.template = "base_tier_validation.Collapse";
-ReviewsTable.props = {...standardFieldProps};
 
 export const reviewsTableComponent = {
     component: ReviewsTable,
