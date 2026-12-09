@@ -1,8 +1,8 @@
 To use this module:
 
 - Navigate to the Employees app.
-- Open your employee profile (or another employee's profile if you have
-  HR rights).
+- Open your employee profile. Only Delegation Administrators can change
+  the delegation of other employees.
 - Go to the Delegation tab.
 - Enable the On Holiday (Tier Validation) checkbox.
 - Select a Tier Validation Replacer.
