@@ -37,8 +37,13 @@ class TierReview(models.Model):
         populates `delegated_by_ids` with any users whose reviews were reassigned.
         """
         old_reviewers_map = {rec.id: rec.reviewer_ids for rec in self}
+        # Closed reviews keep their reviewers and delegators
+        closed = self.filtered(
+            lambda r: r._is_closed_review()
+            and r.with_context(active_test=False).reviewer_ids
+        )
         res = super()._compute_reviewer_ids()
-        for rec in self:
+        for rec in self - closed:
             original_reviewers = rec._get_original_reviewers()
             final_reviewers = rec.reviewer_ids
             # The difference between original and final reviewers are the delegators
@@ -52,7 +57,7 @@ class TierReview(models.Model):
                 removed = old_reviewers - final_reviewers
                 if added and removed:
                     record = self.env[rec.model].browse(rec.res_id)
-                    if record:
+                    if record and hasattr(record, "message_post"):
                         from_names = ", ".join(removed.mapped("name"))
                         to_names = ", ".join(added.mapped("name"))
                         body = Markup(
