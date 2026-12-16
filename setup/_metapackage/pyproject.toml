@@ -1,8 +1,9 @@
 [project]
 name = "odoo-addons-oca-tier-validation"
-version = "20.0.20261205.0"
+version = "20.0.20261216.0"
 dependencies = [
     "odoo-addon-base_tier_validation==20.0.*",
+    "odoo-addon-purchase_tier_validation==20.0.*",
 ]
 classifiers=[
     "Programming Language :: Python",
