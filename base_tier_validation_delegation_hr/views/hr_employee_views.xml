@@ -17,7 +17,7 @@
 
                             <label
                                 for="tier_holiday_start_date"
-                                string="Holiday Dates"
+                                string="Holiday Period"
                                 invisible="not tier_on_holiday"
                             />
                             <div
@@ -26,14 +26,16 @@
                                 invisible="not tier_on_holiday"
                             >
                                 <field
-                                name="tier_holiday_start_date"
-                                class="oe_inline"
-                            /> -
-                                <field name="tier_holiday_end_date" class="oe_inline" />
+                                    name="tier_holiday_start_date"
+                                    widget="daterange"
+                                    options="{'end_date_field': 'tier_holiday_end_date'}"
+                                    placeholder="Always"
+                                />
+                                <field name="tier_holiday_end_date" invisible="1" />
                             </div>
-
                             <field
                                 name="tier_validation_replacer_id"
+                                widget="many2one_avatar_user"
                                 required="tier_on_holiday"
                                 options="{'no_create': True}"
                             />
