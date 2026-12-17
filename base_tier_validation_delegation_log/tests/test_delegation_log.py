@@ -233,3 +233,14 @@ class TestTierValidationDelegationLog(CommonTierValidation):
         Log = self.env["tier.review.delegation.log"].sudo()
         self.assertEqual(Log.create({"review_id": review.id}).company_id, company)
         self.assertFalse(Log.create({}).company_id)
+
+    def test_10_group_by_document(self):
+        """The log can be grouped by document, as in its search view."""
+        Log = self.env["tier.review.delegation.log"].sudo()
+        ref = f"{self.test_record._name},{self.test_record.id}"
+        Log.create([{"record_ref": ref, "action": "approved"}] * 2)
+        groups = Log._read_group(
+            [("record_ref", "=", ref)], groupby=["record_ref"], aggregates=["__count"]
+        )
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0][1], 2)

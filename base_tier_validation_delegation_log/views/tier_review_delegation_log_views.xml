@@ -6,11 +6,16 @@
         <field name="arch" type="xml">
             <list create="false" edit="false">
                 <field name="action_date" />
-                <field name="record_ref" />
-                <field name="delegator_id" />
-                <field name="replacer_id" />
-                <field name="action" />
-                <field name="review_id" />
+                <field name="record_ref" class="fw-bold" />
+                <field name="delegator_id" widget="many2one_avatar_user" />
+                <field name="replacer_id" widget="many2one_avatar_user" />
+                <field
+                    name="action"
+                    widget="badge"
+                    decoration-success="action == 'approved'"
+                    decoration-danger="action == 'rejected'"
+                />
+                <field name="review_id" optional="hide" />
                 <field name="company_id" groups="base.group_multi_company" />
             </list>
         </field>
@@ -24,7 +29,24 @@
                 <field name="delegator_id" />
                 <field name="replacer_id" />
                 <field name="record_ref" />
+                <filter
+                    string="Approved"
+                    name="approved"
+                    domain="[('action', '=', 'approved')]"
+                />
+                <filter
+                    string="Rejected"
+                    name="rejected"
+                    domain="[('action', '=', 'rejected')]"
+                />
+                <separator />
+                <filter name="action_date" date="action_date" />
                 <group>
+                    <filter
+                        name="group_by_document"
+                        string="Document"
+                        context="{'group_by': 'record_ref'}"
+                    />
                     <filter
                         name="group_by_delegator"
                         string="Delegator"
@@ -39,6 +61,11 @@
                         name="group_by_action"
                         string="Action"
                         context="{'group_by': 'action'}"
+                    />
+                    <filter
+                        name="group_by_date"
+                        string="Date"
+                        context="{'group_by': 'action_date:month'}"
                     />
                 </group>
             </search>
