@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="tier_review_view_list_board" model="ir.ui.view">
+        <field name="model">tier.review</field>
+        <field
+            name="inherit_id"
+            ref="base_tier_validation_board.tier_review_view_list_board"
+        />
+        <field name="arch" type="xml">
+            <field name="todo_by" position="after">
+                <field
+                    name="delegated_by_ids"
+                    widget="many2many_tags_avatar"
+                    optional="hide"
+                />
+            </field>
+        </field>
+    </record>
+
+    <record id="action_my_delegated_reviews" model="ir.actions.act_window">
+        <field name="name">My Delegated Reviews</field>
+        <field name="res_model">tier.review</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field
+            name="view_ids"
+            eval="[Command.clear(),
+                   Command.create({'view_mode': 'list', 'view_id': ref('base_tier_validation_board.tier_review_view_list_board')}),
+                   Command.create({'view_mode': 'kanban', 'view_id': ref('base_tier_validation_board.tier_review_view_kanban')}),
+                   Command.create({'view_mode': 'form', 'view_id': ref('base_tier_validation_board.tier_review_view_form_board')})]"
+        />
+        <field
+            name="search_view_id"
+            ref="base_tier_validation_board.tier_review_view_search"
+        />
+        <field name="domain">[('delegated_by_ids', 'in', [uid])]</field>
+        <field name="context">{'search_default_state_pending': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No reviews have been delegated by you.
+            </p>
+            <p>
+                This screen shows the reviews that you have delegated to other users.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_my_delegated_reviews"
+        name="My Delegated Reviews"
+        parent="base_tier_validation_board.menu_tier_reviews_root"
+        action="action_my_delegated_reviews"
+        sequence="15"
+    />
+
+    <!-- The same menu in Technical is no longer needed -->
+    <record
+        id="base_tier_validation_delegation.menu_my_delegated_reviews"
+        model="ir.ui.menu"
+    >
+        <field name="active" eval="False" />
+    </record>
+</odoo>
