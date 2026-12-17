@@ -11,4 +11,7 @@ Delegators can track the reviews they have delegated by going to
 **Settings \> Tier Validations \> My Delegated Reviews**.
 
 Administrators can manage all user delegations from **Settings \> Users
-& Companies \> Delegation Management**.
+& Companies \> Delegation Management**. Upcoming delegations are shown
+in blue and past ones greyed out. **End Delegation** stops a
+delegation; the rows are the users themselves, so they cannot be
+archived from there.

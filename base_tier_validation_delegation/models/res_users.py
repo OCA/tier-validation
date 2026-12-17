@@ -5,7 +5,7 @@ import logging
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -76,6 +76,41 @@ class ResUsers(models.Model):
                     )
                 path.add(next_replacer)
                 next_replacer = next_replacer.validation_replacer_id
+
+    @api.onchange("out_of_office_from", "out_of_office_to")
+    def _onchange_out_of_office_delegation(self):
+        """The out-of-office period is also the period of the delegation."""
+        for user in self:
+            # The dates of the user's own timezone
+            tz_user = user.with_context(tz=user.tz or self.env.context.get("tz"))
+            if user.out_of_office_from:
+                user.holiday_start_date = fields.Datetime.context_timestamp(
+                    tz_user, user.out_of_office_from
+                ).date()
+            if user.out_of_office_to:
+                user.holiday_end_date = fields.Datetime.context_timestamp(
+                    tz_user, user.out_of_office_to
+                ).date()
+
+    def action_end_delegation(self):
+        self.write(
+            {
+                "on_holiday": False,
+                "holiday_start_date": False,
+                "holiday_end_date": False,
+            }
+        )
+
+    def action_archive(self):
+        # The rows of Delegation Management are the users themselves
+        if self.env.context.get("tier_delegation_management"):
+            raise UserError(
+                self.env._(
+                    "Archiving here would archive the user, who could no longer "
+                    "log in. Use End Delegation to stop a delegation."
+                )
+            )
+        return super().action_archive()
 
     def _is_currently_on_holiday(self, today=None):
         """

@@ -1,76 +1,73 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
+    <!-- Below the out-of-office message of the Calendar tab -->
     <record id="view_users_form" model="ir.ui.view">
         <field name="model">res.users</field>
-        <field name="inherit_id" ref="base.view_users_form" />
+        <field name="inherit_id" ref="mail.view_users_form_mail" />
         <field name="arch" type="xml">
-            <xpath expr="//page[@name='preferences']" position="after">
-                <page string="Delegation" name="delegation">
-                    <group>
-                        <group string="Out of Office / Holiday Delegation">
-                            <field name="on_holiday" />
-                            <label
-                                for="holiday_start_date"
-                                class="oe_inline"
-                                invisible="not on_holiday"
-                                string="Holiday Period"
-                            />
-                            <div
-                                class="o_row"
-                                name="holiday_date_range"
-                                invisible="not on_holiday"
-                            >
-                                <field name="holiday_start_date" class="oe_inline" /> -
-                                <field name="holiday_end_date" class="oe_inline" />
-                            </div>
-                            <field
-                                name="validation_replacer_id"
-                                string="Default Replacer"
-                                options="{'no_create': True}"
-                                placeholder="Fallback for all validations"
-                            />
-                        </group>
-                    </group>
-                </page>
-            </xpath>
+            <field name="out_of_office_message" position="after">
+                <separator
+                    string="Out of Office / Holiday Tier Review Delegation"
+                    colspan="2"
+                />
+                <field name="on_holiday" />
+                <label
+                    for="holiday_start_date"
+                    string="Holiday Period"
+                    invisible="not on_holiday"
+                />
+                <div class="o_row" invisible="not on_holiday">
+                    <field
+                        name="holiday_start_date"
+                        widget="daterange"
+                        options="{'end_date_field': 'holiday_end_date'}"
+                        placeholder="Always"
+                    />
+                    <field name="holiday_end_date" invisible="1" />
+                </div>
+                <field
+                    name="validation_replacer_id"
+                    widget="many2one_avatar_user"
+                    options="{'no_create': True}"
+                    placeholder="Fallback for all validations"
+                />
+            </field>
         </field>
     </record>
 
     <record id="view_users_form_simple_modif_delegation" model="ir.ui.view">
         <field name="name">res.users.form.simple.modif.delegation</field>
         <field name="model">res.users</field>
-        <field name="inherit_id" ref="base.view_users_form_simple_modif" />
+        <field name="inherit_id" ref="mail.view_users_form_simple_modif_mail" />
         <field name="arch" type="xml">
-            <xpath expr="//page[@name='preferences_page']" position="after">
-                <page string="Delegation" name="delegation">
-                    <group>
-                        <group string="Out of Office / Holiday Delegation">
-                            <field name="on_holiday" />
-                            <label
-                                for="holiday_start_date"
-                                class="oe_inline"
-                                invisible="not on_holiday"
-                                string="Holiday Period"
-                            />
-                            <div
-                                class="o_row"
-                                name="holiday_date_range"
-                                invisible="not on_holiday"
-                            >
-                                <field name="holiday_start_date" class="oe_inline" /> -
-                                <field name="holiday_end_date" class="oe_inline" />
-                            </div>
-                            <field
-                                name="validation_replacer_id"
-                                string="Default Replacer"
-                                options="{'no_create': True}"
-                                placeholder="Fallback for all validations"
-                                context="{'active_test': False}"
-                            />
-                        </group>
-                    </group>
-                </page>
-            </xpath>
+            <field name="out_of_office_message" position="after">
+                <separator
+                    string="Out of Office / Holiday Tier Review Delegation"
+                    colspan="2"
+                />
+                <field name="on_holiday" />
+                <label
+                    for="holiday_start_date"
+                    string="Holiday Period"
+                    invisible="not on_holiday"
+                />
+                <div class="o_row" invisible="not on_holiday">
+                    <field
+                        name="holiday_start_date"
+                        widget="daterange"
+                        options="{'end_date_field': 'holiday_end_date'}"
+                        placeholder="Always"
+                    />
+                    <field name="holiday_end_date" invisible="1" />
+                </div>
+                <field
+                    name="validation_replacer_id"
+                    widget="many2one_avatar_user"
+                    options="{'no_create': True}"
+                    placeholder="Fallback for all validations"
+                    context="{'active_test': False}"
+                />
+            </field>
         </field>
     </record>
 
@@ -87,28 +84,115 @@
             </xpath>
         </field>
     </record>
+    <!-- Each row is the user itself: the delegation is stored on the user -->
     <record id="view_users_tree_delegation" model="ir.ui.view">
         <field name="name">res.users.list.delegation</field>
         <field name="model">res.users</field>
         <field name="arch" type="xml">
-            <list editable="bottom" create="False" delete="False">
-                <field name="name" string="Delegator" />
+            <list
+                editable="bottom"
+                create="False"
+                delete="False"
+                decoration-muted="holiday_end_date and holiday_end_date &lt; current_date"
+                decoration-info="holiday_start_date and holiday_start_date &gt; current_date"
+            >
+                <field
+                    name="avatar_128"
+                    widget="image"
+                    options="{'size': [24, 24], 'img_class': 'o_avatar rounded'}"
+                    width="30"
+                    nolabel="1"
+                />
+                <field name="name" string="Delegator" readonly="1" />
                 <field
                     name="validation_replacer_id"
                     string="Default Replacer"
+                    widget="many2one_avatar_user"
                     options="{'no_create': True}"
                 />
-                <field name="holiday_start_date" />
-                <field name="holiday_end_date" />
+                <field name="on_holiday" optional="show" />
+                <field
+                    name="holiday_start_date"
+                    string="Holiday Period"
+                    widget="daterange"
+                    options="{'end_date_field': 'holiday_end_date'}"
+                    placeholder="Always"
+                />
+                <field name="holiday_end_date" column_invisible="1" />
+                <button
+                    name="action_end_delegation"
+                    type="object"
+                    string="End Delegation"
+                    icon="fa-stop-circle-o"
+                    invisible="not on_holiday"
+                />
             </list>
         </field>
     </record>
+
+    <record id="view_users_search_delegation" model="ir.ui.view">
+        <field name="name">res.users.search.delegation</field>
+        <field name="model">res.users</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Delegator" />
+                <field name="validation_replacer_id" />
+                <filter
+                    string="Delegation Active"
+                    name="delegation_active"
+                    domain="[('on_holiday', '=', True)]"
+                />
+                <separator />
+                <filter
+                    string="Current"
+                    name="current"
+                    domain="[
+                        ('on_holiday', '=', True),
+                        '|', ('holiday_start_date', '=', False),
+                        ('holiday_start_date', '&lt;=', context_today().strftime('%Y-%m-%d')),
+                        '|', ('holiday_end_date', '=', False),
+                        ('holiday_end_date', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                    ]"
+                />
+                <filter
+                    string="Upcoming"
+                    name="upcoming"
+                    domain="[('holiday_start_date', '&gt;', context_today().strftime('%Y-%m-%d'))]"
+                />
+                <filter
+                    string="Past"
+                    name="past"
+                    domain="[('holiday_end_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"
+                />
+                <separator />
+                <filter name="holiday_start_date" date="holiday_start_date" />
+                <group>
+                    <filter
+                        name="group_by_replacer"
+                        string="Default Replacer"
+                        context="{'group_by': 'validation_replacer_id'}"
+                    />
+                    <filter
+                        name="group_by_start_month"
+                        string="Holiday Start"
+                        context="{'group_by': 'holiday_start_date:month'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="action_delegation_management" model="ir.actions.act_window">
         <field name="name">Delegation Management</field>
         <field name="res_model">res.users</field>
         <field name="view_mode">list</field>
         <field name="view_id" ref="view_users_tree_delegation" />
-        <field name="context">{'search_default_delegation_active': 1}</field>
+        <field name="search_view_id" ref="view_users_search_delegation" />
+        <field
+            name="context"
+        >{'search_default_delegation_active': 1, 'tier_delegation_management': True}</field>
     </record>
     <menuitem
         id="menu_delegation_management"
