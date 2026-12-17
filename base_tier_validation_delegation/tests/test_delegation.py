@@ -10,6 +10,7 @@ from odoo.fields import Command
 from odoo.tests import Form
 from odoo.tests.common import tagged
 from odoo.tools import mute_logger
+from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.base_tier_validation.tests.common import CommonTierValidation
 
@@ -737,3 +738,25 @@ class TestTierValidationDelegation(CommonTierValidation):
             self.assertEqual(form.holiday_start_date, date(2026, 7, 2))
             self.assertEqual(form.holiday_end_date, date(2026, 7, 20))
         self.assertFalse(self.user_delegator.on_holiday)
+
+    def test_43_my_delegated_reviews(self):
+        """The action has its own views and opens on the pending reviews."""
+        self.user_delegator.write(
+            {"on_holiday": True, "validation_replacer_id": self.user_replacer_b.id}
+        )
+        _record, review = self._create_record_and_request_validation()
+        action = self.env.ref(
+            "base_tier_validation_delegation.action_my_delegated_reviews"
+        )
+        list_view = self.env.ref(
+            "base_tier_validation_delegation.tier_review_view_list_delegated"
+        )
+        self.assertEqual(action.view_ids.mapped("view_id")[:1], list_view)
+        views = self.env["tier.review"].get_views(
+            [(list_view.id, "list"), (action.search_view_id.id, "search")]
+        )
+        self.assertIn('name="pending"', views["views"]["search"]["arch"])
+        context = safe_eval(action.context)
+        domain = safe_eval(action.domain, {"uid": self.user_delegator.id})
+        search = self.env["tier.review"].with_context(**context)
+        self.assertIn(review, search.search(domain))
