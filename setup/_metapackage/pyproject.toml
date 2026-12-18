@@ -1,7 +1,8 @@
 [project]
 name = "odoo-addons-oca-tier-validation"
-version = "20.0.20261218.0"
+version = "20.0.20261218.1"
 dependencies = [
+    "odoo-addon-account_move_tier_validation==20.0.*",
     "odoo-addon-base_tier_validation==20.0.*",
     "odoo-addon-purchase_tier_validation==20.0.*",
     "odoo-addon-sale_tier_validation==20.0.*",
