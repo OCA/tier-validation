@@ -6,7 +6,7 @@ To use this module:
 - Go to the Delegation tab.
 - Enable the On Holiday (Tier Validation) checkbox.
 - Select a Tier Validation Replacer.
-- (Optional) Define the Holiday Start Date and Holiday End Date.
+- (Optional) Pick the Holiday Period.
 
 Once saved, the configuration is immediately applied to the linked User.
 Any Tier Validation requests assigned to this user will be delegated

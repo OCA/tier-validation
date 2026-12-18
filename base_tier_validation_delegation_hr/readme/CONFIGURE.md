@@ -8,7 +8,7 @@ To configure this module, you need to:
 In the Delegation tab, you can configure:
 
 - On Holiday (Tier Validation): Check this box to activate delegation.
-- Holiday Dates: (Optional) Set a start and end date for the delegation
-  period.
+- Holiday Period: (Optional) Pick the start and end date of the
+  delegation.
 - Tier Validation Replacer: Select the user who will validate documents
   in your absence.
