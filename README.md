@@ -24,6 +24,7 @@ addon | version | maintainers | summary
 --- | --- | --- | ---
 [account_move_tier_validation](account_move_tier_validation/) | 20.0.1.0.0 |  | Extends the functionality of Account Moves to support a tier validation process.
 [base_tier_validation](base_tier_validation/) | 20.0.1.0.0 | <a href='https://github.com/LoisRForgeFlow'><img src='https://github.com/LoisRForgeFlow.png' width='32' height='32' style='border-radius:50%;' alt='LoisRForgeFlow'/></a> | Implement a validation process based on tiers.
+[base_tier_validation_board](base_tier_validation_board/) | 20.0.1.0.0 | <a href='https://github.com/JasminSForgeFlow'><img src='https://github.com/JasminSForgeFlow.png' width='32' height='32' style='border-radius:50%;' alt='JasminSForgeFlow'/></a> | Dashboard with kanban, list, pivot and graph views over every pending/approved/rejected tier review, gated by an opt-in group and per-document ACL.
 [purchase_tier_validation](purchase_tier_validation/) | 20.0.1.0.0 |  | Extends the functionality of Purchase Orders to support a tier validation process.
 [sale_tier_validation](sale_tier_validation/) | 20.0.1.0.0 |  | Extends the functionality of Sale Orders to support a tier validation process.
 
