@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="tier_review_delegation_log_view_tree" model="ir.ui.view">
+        <field name="name">tier.review.delegation.log.list</field>
+        <field name="model">tier.review.delegation.log</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false">
+                <field name="action_date" />
+                <field name="record_ref" class="fw-bold" />
+                <field name="delegator_id" widget="many2one_avatar_user" />
+                <field name="replacer_id" widget="many2one_avatar_user" />
+                <field
+                    name="action"
+                    widget="badge"
+                    decoration-success="action == 'approved'"
+                    decoration-danger="action == 'rejected'"
+                />
+                <field name="review_id" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" />
+            </list>
+        </field>
+    </record>
+
+    <record id="tier_review_delegation_log_view_search" model="ir.ui.view">
+        <field name="name">tier.review.delegation.log.search</field>
+        <field name="model">tier.review.delegation.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="delegator_id" />
+                <field name="replacer_id" />
+                <field name="record_ref" />
+                <filter
+                    string="Approved"
+                    name="approved"
+                    domain="[('action', '=', 'approved')]"
+                />
+                <filter
+                    string="Rejected"
+                    name="rejected"
+                    domain="[('action', '=', 'rejected')]"
+                />
+                <separator />
+                <filter name="action_date" date="action_date" />
+                <group>
+                    <filter
+                        name="group_by_document"
+                        string="Document"
+                        context="{'group_by': 'record_ref'}"
+                    />
+                    <filter
+                        name="group_by_delegator"
+                        string="Delegator"
+                        context="{'group_by': 'delegator_id'}"
+                    />
+                    <filter
+                        name="group_by_replacer"
+                        string="Replacer"
+                        context="{'group_by': 'replacer_id'}"
+                    />
+                    <filter
+                        name="group_by_action"
+                        string="Action"
+                        context="{'group_by': 'action'}"
+                    />
+                    <filter
+                        name="group_by_date"
+                        string="Date"
+                        context="{'group_by': 'action_date:month'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tier_review_delegation_log" model="ir.actions.act_window">
+        <field name="name">Delegation Log</field>
+        <field name="res_model">tier.review.delegation.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem
+        id="menu_tier_review_delegation_log"
+        name="Delegation Log"
+        parent="base.menu_users"
+        action="action_tier_review_delegation_log"
+        sequence="101"
+        groups="base_tier_validation_delegation.group_delegation_administrator"
+    />
+</odoo>
