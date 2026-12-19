@@ -48,11 +48,12 @@ To configure Tier Validations Delegation, you need to:
 1. Go to **Settings > Users & Companies > Users** and select their own
    user profile (or click their name in the top right corner and select
    **My Profile**).
-2. Navigate to the **Delegation** tab.
+2. On the **Calendar** tab, below the out-of-office message, find the
+   **Out of Office / Holiday Tier Review Delegation** section.
 3. Check the **On Holiday** box.
-4. Optionally, set the **Holiday Start/End Dates**. If no dates are set,
-   the delegation is considered active as long as the "On Holiday" box
-   is checked.
+4. Optionally, set the **Holiday Period**. Setting the out-of-office
+   period fills it in. If no period is set, the delegation is considered
+   active as long as the "On Holiday" box is checked.
 5. Select a **Default Replacer**. This is the user who will receive all
    validation requests.
 
@@ -81,10 +82,15 @@ To use this module, you need to:
   that the review has been delegated.
 
 Delegators can track the reviews they have delegated by going to
-**Settings > Tier Validations > My Delegated Reviews**.
+**Settings > Technical > Tier Validations > My Delegated Reviews**. With
+the board module installed, this is **Dashboards > Tier Reviews > My
+Delegated Reviews**.
 
 Administrators can manage all user delegations from **Settings > Users &
-Companies > Delegation Management**.
+Companies > Delegation Management**. Upcoming delegations are shown in
+blue and past ones greyed out. **End Delegation** stops a delegation;
+the rows are the users themselves, so they cannot be archived from
+there.
 
 Bug Tracker
 ===========

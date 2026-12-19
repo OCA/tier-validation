@@ -1,14 +1,16 @@
 # Copyright 2026 360ERP (<https://www.360erp.com>)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from freezegun import freeze_time
 
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
+from odoo.tests import Form
 from odoo.tests.common import tagged
 from odoo.tools import mute_logger
+from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.base_tier_validation.tests.common import CommonTierValidation
 
@@ -696,3 +698,65 @@ class TestTierValidationDelegation(CommonTierValidation):
         domain = self.env["res.users"]._fields["validation_replacer_id"].domain
         self.assertFalse(portal.filtered_domain(domain))
         self.assertTrue(self.user_replacer_b.filtered_domain(domain))
+
+    def test_40_end_delegation(self):
+        self.user_delegator.write(
+            {
+                "on_holiday": True,
+                "holiday_start_date": date.today(),
+                "holiday_end_date": date.today() + timedelta(days=5),
+                "validation_replacer_id": self.user_replacer_b.id,
+            }
+        )
+        _record, review = self._create_record_and_request_validation()
+        self.assertIn(self.user_replacer_b, review.reviewer_ids)
+        self.user_delegator.action_end_delegation()
+        self.assertFalse(self.user_delegator.on_holiday)
+        self.assertFalse(self.user_delegator.holiday_start_date)
+        self.assertFalse(self.user_delegator.holiday_end_date)
+        self.assertEqual(
+            self.user_delegator.validation_replacer_id, self.user_replacer_b
+        )
+        self.assertIn(self.user_delegator, review.reviewer_ids)
+
+    def test_41_no_archive_from_delegation_management(self):
+        """Archiving a row of Delegation Management would archive the user."""
+        with self.assertRaises(UserError):
+            self.user_delegator.with_context(
+                tier_delegation_management=True
+            ).action_archive()
+        self.assertTrue(self.user_delegator.active)
+        self.user_replacer_c.action_archive()
+        self.assertFalse(self.user_replacer_c.active)
+
+    def test_42_out_of_office_fills_delegation_period(self):
+        self.user_delegator.tz = "Europe/Amsterdam"
+        with Form(self.user_delegator, view="base.view_users_form") as form:
+            # 23:30 UTC is the next day in Amsterdam
+            form.out_of_office_from = datetime(2026, 7, 1, 23, 30)
+            form.out_of_office_to = datetime(2026, 7, 20, 12, 0)
+            self.assertEqual(form.holiday_start_date, date(2026, 7, 2))
+            self.assertEqual(form.holiday_end_date, date(2026, 7, 20))
+        self.assertFalse(self.user_delegator.on_holiday)
+
+    def test_43_my_delegated_reviews(self):
+        """The action has its own views and opens on the pending reviews."""
+        self.user_delegator.write(
+            {"on_holiday": True, "validation_replacer_id": self.user_replacer_b.id}
+        )
+        _record, review = self._create_record_and_request_validation()
+        action = self.env.ref(
+            "base_tier_validation_delegation.action_my_delegated_reviews"
+        )
+        list_view = self.env.ref(
+            "base_tier_validation_delegation.tier_review_view_list_delegated"
+        )
+        self.assertEqual(action.view_ids.mapped("view_id")[:1], list_view)
+        views = self.env["tier.review"].get_views(
+            [(list_view.id, "list"), (action.search_view_id.id, "search")]
+        )
+        self.assertIn('name="pending"', views["views"]["search"]["arch"])
+        context = safe_eval(action.context)
+        domain = safe_eval(action.domain, {"uid": self.user_delegator.id})
+        search = self.env["tier.review"].with_context(**context)
+        self.assertIn(review, search.search(domain))

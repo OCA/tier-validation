@@ -3,11 +3,12 @@ To configure Tier Validations Delegation, you need to:
 1.  Go to **Settings \> Users & Companies \> Users** and select their
     own user profile (or click their name in the top right corner and
     select **My Profile**).
-2.  Navigate to the **Delegation** tab.
+2.  On the **Calendar** tab, below the out-of-office message, find the
+    **Out of Office / Holiday Tier Review Delegation** section.
 3.  Check the **On Holiday** box.
-4.  Optionally, set the **Holiday Start/End Dates**. If no dates are
-    set, the delegation is considered active as long as the "On Holiday"
-    box is checked.
+4.  Optionally, set the **Holiday Period**. Setting the out-of-office
+    period fills it in. If no period is set, the delegation is
+    considered active as long as the "On Holiday" box is checked.
 5.  Select a **Default Replacer**. This is the user who will receive all
     validation requests.
 
