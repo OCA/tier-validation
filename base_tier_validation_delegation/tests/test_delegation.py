@@ -696,3 +696,37 @@ class TestTierValidationDelegation(CommonTierValidation):
         domain = self.env["res.users"]._fields["validation_replacer_id"].domain
         self.assertFalse(portal.filtered_domain(domain))
         self.assertTrue(self.user_replacer_b.filtered_domain(domain))
+
+    def test_36_reviewer_change_without_chatter(self):
+        """Documents without chatter get no message when their reviewers
+        change."""
+        self.test_record_2.with_user(self.test_user_2).request_validation()
+        review = self.test_record_2.review_ids.filtered(
+            lambda r: r.definition_id == self.definition_7
+        )
+        self.definition_7.reviewer_id = self.test_user_2
+        self.assertEqual(review.reviewer_ids, self.test_user_2)
+
+    def test_37_closed_review_keeps_delegators(self):
+        """A user joining the group is no delegator of closed reviews."""
+        self.definition_1.write(
+            {"review_type": "group", "reviewer_group_id": self.test_group.id}
+        )
+        record, review = self._create_record_and_request_validation()
+        record.with_user(self.test_user_1).validate_tier()
+        self.assertEqual(review.status, "approved")
+        reviewers = review.reviewer_ids
+        messages = record.message_ids
+        new_user = self.env["res.users"].create(
+            {
+                "name": "On Holiday",
+                "login": "on_holiday",
+                "on_holiday": True,
+                "validation_replacer_id": self.user_replacer_b.id,
+            }
+        )
+        self.test_group.user_ids += new_user
+        self.env.flush_all()
+        self.assertEqual(review.reviewer_ids, reviewers)
+        self.assertFalse(review.delegated_by_ids)
+        self.assertEqual(record.message_ids, messages)
