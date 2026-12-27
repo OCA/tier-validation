@@ -14,9 +14,15 @@ def hoot_id(name):
 @tagged("post_install", "-at_install")
 class TestTierReviewWidget(HttpCase):
     def test_tier_review_widget(self):
+        self._run_suite("@base_tier_validation/tier_review_widget")
+
+    def test_tier_review_menu(self):
+        self._run_suite("@base_tier_validation/tier_review_menu")
+
+    def _run_suite(self, name):
         self.browser_js(
             "/web/tests?headless&loglevel=2&preset=desktop&timeout=15000"
-            f"&id={hoot_id('@base_tier_validation/tier_review_widget')}",
+            f"&id={hoot_id(name)}",
             "",
             "",
             login="admin",
