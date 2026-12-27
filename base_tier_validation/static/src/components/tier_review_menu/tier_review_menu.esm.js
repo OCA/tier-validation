@@ -40,8 +40,10 @@ export class TierReviewMenu extends Component {
         // The footer link's action does not change while the page is open:
         // read it once, not on every recount.
         this.loadDashboardAction();
-        this.busService.subscribe("base.tier.validation/updated", () =>
-            this.scheduleRecount()
+        onWillDestroy(
+            this.busService.subscribe("base.tier.validation/updated", () =>
+                this.scheduleRecount()
+            )
         );
         this.busService.start();
     }
